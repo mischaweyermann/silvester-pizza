@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Silvester-Pizza</title>
+<meta property="og:title" content="Silvester-Pizza: Was willst du drauf?">
+<meta property="og:description" content="Zutaten fürs Racletteöfeli antippen oder eigene ergänzen.">
+<style>
+:root{--rot:#c9291c;--tief:#8f1710;--teig:#ffe2a6;--ink:#2b0f0a;--weiss:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--rot);color:var(--weiss);font:17px/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+main{max-width:640px;margin:auto;padding:28px 18px 60px}
+h1{font-size:clamp(34px,10vw,52px);line-height:1.05;margin:0 0 8px}
+h2{font-size:24px;line-height:1.2;margin:0 0 12px}
+p{margin:0 0 12px}
+svg{display:block;width:100%;margin:12px 0 20px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;height:50px;border:0;border-radius:10px;padding:0 14px;font:inherit;background:var(--weiss);color:var(--ink)}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;min-height:48px;padding:0 16px;cursor:pointer;background:var(--teig);color:var(--ink)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+section{margin-top:28px}
+#zutaten{display:flex;flex-wrap:wrap;gap:9px}
+#zutaten button{background:var(--tief);color:#fff}
+#zutaten button[aria-pressed=true]{background:var(--teig);color:var(--ink)}
+#zutaten small{font-size:14px;margin-left:7px}
+form{display:flex;gap:9px;margin-top:14px}
+form button{flex:none}
+#status{min-height:26px;margin-top:12px}
+.liste{background:var(--teig);color:var(--ink);border-radius:16px;padding:22px 18px}
+.liste :focus-visible{outline-color:var(--rot)}
+ul{list-style:none;margin:0 0 18px;padding:0}
+li{padding:9px 0;border-bottom:1px solid #d9ab58;overflow-wrap:anywhere}
+li b{display:flex;justify-content:space-between;gap:12px}
+li span{font-size:15px}
+.liste button{background:var(--rot);color:#fff}
+#weg{background:none;color:#fff;text-decoration:underline;padding:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Was willst du auf deine Pizza?</h1>
+<p>An Silvester gibt es Mini-Pizzas im Racletteöfeli. Tippe an, was du magst, und ergänze, was fehlt.</p>
+<svg viewBox="0 0 400 210" role="img" aria-label="Racletteschale mit deiner Pizza">
+<rect x="180" y="150" width="40" height="60" rx="12" fill="#2b0f0a"/>
+<rect x="70" y="8" width="260" height="160" rx="26" fill="#3a201b"/>
+<rect x="82" y="20" width="236" height="136" rx="18" fill="#e9b45f"/>
+<rect x="93" y="30" width="214" height="116" rx="14" fill="#e2492b"/>
+<g fill="#ffeebf"><ellipse cx="135" cy="62" rx="26" ry="17"/><ellipse cx="205" cy="92" rx="32" ry="20"/><ellipse cx="268" cy="58" rx="24" ry="16"/><ellipse cx="140" cy="122" rx="28" ry="14"/><ellipse cx="270" cy="120" rx="26" ry="15"/></g>
+<g id="belag"></g>
+</svg>
+
+<label for="name">Dein Name</label>
+<input id="name" maxlength="30" autocomplete="given-name">
+
+<section>
+<h2>Belag</h2>
+<div id="zutaten"></div>
+<form id="neu"><input id="eigene" maxlength="30" aria-label="Eigene Zutat" placeholder="Eigene Zutat"><button>Ergänzen</button></form>
+</section>
+
+<section>
+<label for="notiz">Allergien oder was du nicht isst (für alle sichtbar)</label>
+<input id="notiz" maxlength="200">
+<p id="status" role="status"></p>
+</section>
+
+<section class="liste">
+<h2 id="titel">Einkaufsliste</h2>
+<ul id="einkauf"></ul>
+<div id="notizen"></div>
+<button id="kopieren" type="button">Liste kopieren</button>
+</section>
+<p style="margin-top:20px"><button id="weg" type="button" hidden>Meine Antwort löschen</button></p>
+</main>
+<script>
+{
+const BASIS=['Schinken','Salami','Speck','Thon','Champignons','Peperoni','Zwiebeln','Oliven','Mais','Ananas','Cherrytomaten','Rucola','Gorgonzola','Knoblauch'];
+const FARBE={schinken:'#f3a0a0',salami:'#96231d',speck:'#c4574b',thon:'#c99c7d',champignons:'#e6d5bd',peperoni:'#f28c1b',zwiebeln:'#c78bc0',oliven:'#33372a',mais:'#ffd21f',ananas:'#ffe14d',cherrytomaten:'#ff3b24',rucola:'#3f8a32',gorgonzola:'#a9c1cc',knoblauch:'#fff8e6'};
+const $=i=>document.getElementById(i), k=s=>s.toLocaleLowerCase('de');
+let speicher={};try{speicher=JSON.parse(localStorage.getItem('pizza')||'{}')}catch(e){}
+const id=speicher.id||[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+try{localStorage.setItem('pizza',JSON.stringify({id}))}catch(e){}
+let leute=[],wahl=[],timer=0,offen=false,laeuft=false,geladen=false;
+const status=t=>$('status').textContent=t;
+
+const URL_='https://viqonxeoaaffqigpwami.supabase.co/rest/v1/rpc/', KEY='sb_publishable_COhg1ihl3PKsP3UKpp5-Vg_JK1d20Wv';
+async function api(body){
+  const f=!body?'liste':body.loeschen?'loeschen':'sichern';
+  const p={p_gast:id};
+  if(f==='sichern')Object.assign(p,{p_name:body.name,p_wahl:body.wahl,p_notiz:body.notiz});
+  const r=await fetch(URL_+'pizza_'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(p)});
+  const d=await r.json();
+  if(!r.ok)throw Error(d.message);
+  return d;
+}
+function zaehlen(){
+  const m=new Map();
+  for(const z of BASIS)m.set(k(z),{name:z,wer:[]});
+  for(const p of leute)if(!p.ich)for(const z of p.wahl){if(!m.has(k(z)))m.set(k(z),{name:z,wer:[]});m.get(k(z)).wer.push(p.name)}
+  for(const z of wahl){if(!m.has(k(z)))m.set(k(z),{name:z,wer:[]});m.get(k(z)).wer.push($('name').value.trim()||'Du')}
+  return [...m.values()];
+}
+function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+function zeichnen(){
+  const alle=zaehlen(), box=$('zutaten'), da=new Map([...box.children].map(b=>[b.dataset.z,b]));
+  for(const z of alle){
+    let b=da.get(k(z.name));da.delete(k(z.name));
+    if(!b){b=el('button','');b.type='button';b.dataset.z=k(z.name);b.onclick=()=>umschalten(z.name);box.append(b)}
+    b.textContent=z.name;b.setAttribute('aria-pressed',wahl.some(w=>k(w)===k(z.name)));
+    if(z.wer.length)b.append(el('small',z.wer.length));
+  }
+  da.forEach(b=>b.remove());
+  const n=leute.filter(p=>!p.ich).length+(wahl.length||leute.some(p=>p.ich)?1:0);
+  $('titel').textContent=n?`Einkaufsliste für ${n} ${n===1?'Person':'Personen'}`:'Einkaufsliste';
+  const rang=alle.filter(z=>z.wer.length).sort((a,b)=>b.wer.length-a.wer.length);
+  $('einkauf').replaceChildren(...rang.map(z=>{const li=el('li',''),b=el('b','');b.append(el('span',z.name),el('span',z.wer.length+'×'));li.append(b,el('span',z.wer.join(', ')));return li}));
+  if(!rang.length)$('einkauf').append(el('li','Noch keine Wünsche. Mach den Anfang!'));
+  $('notizen').replaceChildren(...leute.filter(p=>p.notiz).map(p=>el('p',`${p.name}: ${p.notiz}`)));
+  $('weg').hidden=!leute.some(p=>p.ich);
+  let s='';
+  wahl.forEach((z,i)=>{const f=FARBE[k(z)]||'#7b3fa0';for(let j=0;j<4;j++){const x=106+(i*67+j*53)%190,y=43+(i*37+j*29)%92;s+=`<circle cx="${x}" cy="${y}" r="8.5" fill="${f}" stroke="#2b0f0a" stroke-opacity=".3" stroke-width="1.5"/>`}});
+  $('belag').innerHTML=s;
+}
+function umschalten(z){
+  wahl=wahl.some(w=>k(w)===k(z))?wahl.filter(w=>k(w)!==k(z)):[...wahl,z];
+  zeichnen();merken();
+}
+function merken(){
+  offen=true;clearTimeout(timer);
+  if(!$('name').value.trim()){status('Gib noch deinen Namen ein, dann wird deine Wahl gespeichert.');return}
+  status('Speichert …');timer=setTimeout(sichern,600);
+}
+async function sichern(){
+  if(laeuft||!geladen){timer=setTimeout(sichern,400);return}
+  laeuft=true;offen=false;
+  try{leute=await api({name:$('name').value,wahl,notiz:$('notiz').value});if(!offen)status('Gespeichert. Du kannst jederzeit etwas ändern.');zeichnen()}
+  catch(e){offen=true;status('Nicht gespeichert: '+(e.message||'keine Verbindung')+' Neuer Versuch läuft.');clearTimeout(timer);timer=setTimeout(sichern,5000)}
+  laeuft=false;
+}
+async function laden(){
+  if(laeuft||(geladen&&offen))return;
+  try{
+    const l=await api();
+    if(laeuft||(geladen&&offen))return;
+    leute=l;
+    if(!geladen){const i=l.find(p=>p.ich);if(i){if(!$('name').value)$('name').value=i.name;if(!$('notiz').value)$('notiz').value=i.notiz;wahl=[...i.wahl,...wahl.filter(w=>!i.wahl.some(x=>k(x)===k(w)))]}geladen=true}
+    zeichnen();
+  }catch(e){if(!geladen)status('Die Liste konnte nicht geladen werden. '+(e.message||''))}
+}
+$('name').oninput=()=>{zeichnen();merken()};
+$('notiz').oninput=merken;
+$('neu').onsubmit=e=>{
+  e.preventDefault();const z=$('eigene').value.trim().replace(/\s+/g,' ');if(!z)return;
+  const da=zaehlen().find(x=>k(x.name)===k(z));
+  if(!wahl.some(w=>k(w)===k(z)))umschalten(da?da.name:z);
+  $('eigene').value='';
+};
+$('kopieren').onclick=async()=>{
+  const t='Pizza-Einkaufsliste\n'+zaehlen().filter(z=>z.wer.length).sort((a,b)=>b.wer.length-a.wer.length).map(z=>`- ${z.name} (${z.wer.length}): ${z.wer.join(', ')}`).join('\n')+leute.filter(p=>p.notiz).map(p=>`\nHinweis ${p.name}: ${p.notiz}`).join('');
+  try{await navigator.clipboard.writeText(t);$('kopieren').textContent='Kopiert'}catch(e){$('kopieren').textContent='Kopieren nicht möglich'}
+  setTimeout(()=>$('kopieren').textContent='Liste kopieren',2000);
+};
+$('weg').onclick=async()=>{
+  if(!confirm('Deine Antwort löschen?'))return;
+  clearTimeout(timer);
+  try{leute=await api({loeschen:true});wahl=[];offen=false;$('name').value=$('notiz').value='';status('Deine Antwort ist gelöscht.');zeichnen()}catch(e){status('Löschen hat nicht geklappt.')}
+};
+zeichnen();laden();setInterval(laden,8000);
+}
+</script>
+</body>
+</html>
