@@ -9,11 +9,11 @@ create table public.pizza_gaeste (
 alter table public.pizza_gaeste enable row level security;
 revoke all on public.pizza_gaeste from anon, authenticated;
 
--- Liefert alle Antworten, aber nie die geheimen Gast-Schlüssel.
+-- Liefert alle Antworten, aber nie Namen oder die geheimen Gast-Schlüssel.
 create function public.pizza_liste(p_gast text) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object(
-    'name', g.name, 'wahl', g.wahl, 'notiz', g.notiz, 'ich', g.gast = p_gast) order by g.erstellt), '[]'::jsonb)
+    'name', 'Gast', 'wahl', g.wahl, 'notiz', g.notiz, 'ich', g.gast = p_gast) order by g.erstellt), '[]'::jsonb)
   from public.pizza_gaeste g
 $$;
 

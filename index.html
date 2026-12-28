@@ -6,85 +6,95 @@
 <meta name="robots" content="noindex">
 <title>Silvester-Pizza</title>
 <meta property="og:title" content="Silvester-Pizza: Was willst du drauf?">
-<meta property="og:description" content="Zutaten fürs Racletteöfeli antippen oder eigene ergänzen.">
+<meta property="og:description" content="Zutaten fürs Racletteöfeli wünschen oder bei anderen mitmachen.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Zilla+Slab:wght@700&display=swap">
 <style>
-:root{--rot:#c9291c;--tief:#8f1710;--teig:#ffe2a6;--ink:#2b0f0a;--weiss:#fff}
+:root{color-scheme:light;--ink:#42303f;--leise:#75636f;--linie:#ece6ea;--rot:#c5301c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--rot);color:var(--weiss);font:17px/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
-main{max-width:640px;margin:auto;padding:28px 18px 60px}
-h1{font-size:clamp(34px,10vw,52px);line-height:1.05;margin:0 0 8px}
-h2{font-size:24px;line-height:1.2;margin:0 0 12px}
-p{margin:0 0 12px}
-svg{display:block;width:100%;margin:12px 0 20px}
-label{display:block;font-weight:600;margin-bottom:6px}
-input{width:100%;height:50px;border:0;border-radius:10px;padding:0 14px;font:inherit;background:var(--weiss);color:var(--ink)}
-button{font:inherit;font-weight:600;border:0;border-radius:10px;min-height:48px;padding:0 16px;cursor:pointer;background:var(--teig);color:var(--ink)}
-:focus-visible{outline:3px solid #fff;outline-offset:3px}
-section{margin-top:28px}
-#zutaten{display:flex;flex-wrap:wrap;gap:9px}
-#zutaten button{background:var(--tief);color:#fff}
-#zutaten button[aria-pressed=true]{background:var(--teig);color:var(--ink)}
-#zutaten small{font-size:14px;margin-left:7px}
-form{display:flex;gap:9px;margin-top:14px}
-form button{flex:none}
-#status{min-height:26px;margin-top:12px}
-.liste{background:var(--teig);color:var(--ink);border-radius:16px;padding:22px 18px}
-.liste :focus-visible{outline-color:var(--rot)}
-ul{list-style:none;margin:0 0 18px;padding:0}
-li{padding:9px 0;border-bottom:1px solid #d9ab58;overflow-wrap:anywhere}
-li b{display:flex;justify-content:space-between;gap:12px}
-li span{font-size:15px}
-.liste button{background:var(--rot);color:#fff}
-#weg{background:none;color:#fff;text-decoration:underline;padding:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 Outfit,"Avenir Next","Segoe UI",sans-serif;overflow-x:hidden}
+main{max-width:560px;margin:auto;padding:30px 22px 90px}
+h1,h2{font-family:"Zilla Slab",Rockwell,Georgia,serif;line-height:1.08;margin:0}
+h1{font-size:clamp(36px,10.5vw,50px)}
+h2{font-size:25px;margin-bottom:10px}
+p{margin:8px 0 0;color:var(--leise)}
+section{margin-top:34px}
+label{display:block;font-weight:600;margin:24px 0 6px}
+input{width:100%;height:52px;border:2px solid var(--linie);border-radius:26px;padding:0 20px;font:inherit;background:#fff;color:var(--ink)}
+input::placeholder{color:var(--leise)}
+input:focus{outline:0;border-color:var(--rot)}
+button{font:inherit;font-weight:600;border:0;border-radius:24px;min-height:46px;padding:0 17px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 3px 12px #42303f2b}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button svg,li svg{flex:none;display:block}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--linie)}
+li div{flex:1;overflow-wrap:anywhere}
+li b{display:block;font-weight:600}
+li small{display:block;font-size:15px;line-height:1.35;color:var(--leise)}
+li small b{display:inline;color:var(--ink)}
+li button{flex:none;background:var(--rot);color:#fff;box-shadow:none}
+li button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--linie)}
+#mehr{display:flex;flex-wrap:wrap;gap:11px}
+#mehr button{display:flex;align-items:center;gap:8px;padding-left:12px}
+form{display:flex;gap:10px;margin-top:18px}
+form button{flex:none;min-height:52px;border-radius:26px}
+#unten{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+#weg{box-shadow:none;text-decoration:underline;padding:0 6px}
+#status{position:fixed;left:50%;bottom:20px;pointer-events:none;transform:translateX(-50%);width:max-content;max-width:88vw;margin:0;padding:7px 16px;border-radius:20px;background:var(--ink);color:#fff;font-size:15px;text-align:center}
+#status:empty{display:none}
 </style>
 </head>
 <body>
 <main>
-<h1>Was willst du auf deine Pizza?</h1>
-<p>An Silvester gibt es Mini-Pizzas im Racletteöfeli. Tippe an, was du magst, und ergänze, was fehlt.</p>
-<svg viewBox="0 0 400 210" role="img" aria-label="Racletteschale mit deiner Pizza">
-<rect x="180" y="150" width="40" height="60" rx="12" fill="#2b0f0a"/>
-<rect x="70" y="8" width="260" height="160" rx="26" fill="#3a201b"/>
-<rect x="82" y="20" width="236" height="136" rx="18" fill="#e9b45f"/>
-<rect x="93" y="30" width="214" height="116" rx="14" fill="#e2492b"/>
-<g fill="#ffeebf"><ellipse cx="135" cy="62" rx="26" ry="17"/><ellipse cx="205" cy="92" rx="32" ry="20"/><ellipse cx="268" cy="58" rx="24" ry="16"/><ellipse cx="140" cy="122" rx="28" ry="14"/><ellipse cx="270" cy="120" rx="26" ry="15"/></g>
-<g id="belag"></g>
-</svg>
-
-<label for="name">Dein Name</label>
-<input id="name" maxlength="30" autocomplete="given-name">
-
+<h1>Unsere Silvester-Pizza</h1>
+<p>Wünsch dir Beläge fürs Racletteöfeli. Will jemand schon das Gleiche, tippe auf «Ich will auch». Alles ist anonym.</p>
 <section>
-<h2>Belag</h2>
-<div id="zutaten"></div>
-<form id="neu"><input id="eigene" maxlength="30" aria-label="Eigene Zutat" placeholder="Eigene Zutat"><button>Ergänzen</button></form>
+<h2 id="titel">Das wird eingekauft</h2>
+<ul id="wunsch"></ul>
 </section>
 
 <section>
-<label for="notiz">Allergien oder was du nicht isst (für alle sichtbar)</label>
+<h2>Etwas hinzufügen</h2>
+<div id="mehr"></div>
+<form id="neu"><input id="eigene" maxlength="30" aria-label="Eigene Zutat" placeholder="Eigene Zutat"><button>Hinzufügen</button></form>
+</section>
+
+<section>
+<label for="notiz">Allergien oder was du nicht isst (anonym, für alle sichtbar)</label>
 <input id="notiz" maxlength="200">
-<p id="status" role="status"></p>
-</section>
-
-<section class="liste">
-<h2 id="titel">Einkaufsliste</h2>
-<ul id="einkauf"></ul>
 <div id="notizen"></div>
-<button id="kopieren" type="button">Liste kopieren</button>
+<div id="unten"><button id="kopieren" type="button">Einkaufsliste kopieren</button><button id="weg" type="button" hidden>Meine Auswahl löschen</button></div>
 </section>
-<p style="margin-top:20px"><button id="weg" type="button" hidden>Meine Antwort löschen</button></p>
 </main>
+<p id="status" role="status"></p>
 <script>
 {
 const BASIS=['Schinken','Salami','Speck','Thon','Champignons','Peperoni','Zwiebeln','Oliven','Mais','Ananas','Cherrytomaten','Rucola','Gorgonzola','Knoblauch'];
-const FARBE={schinken:'#f3a0a0',salami:'#96231d',speck:'#c4574b',thon:'#c99c7d',champignons:'#e6d5bd',peperoni:'#f28c1b',zwiebeln:'#c78bc0',oliven:'#33372a',mais:'#ffd21f',ananas:'#ffe14d',cherrytomaten:'#ff3b24',rucola:'#3f8a32',gorgonzola:'#a9c1cc',knoblauch:'#fff8e6'};
+// Jede Zutat ist um den Nullpunkt gezeichnet, etwa 28 Einheiten breit.
+const BILD={
+schinken:'<path d="M-13-7Q-4-14 6-11 15-8 13 3 11 12 0 12-13 12-13-7Z" fill="#f2a0a5"/><path d="M-8-4Q0-9 7-5M-7 4Q0 0 8 3" fill="none" stroke="#fbd0d2" stroke-width="2.5" stroke-linecap="round"/>',
+salami:'<circle r="14" fill="#8f2420"/><circle r="11.5" fill="#bd3a32"/><g fill="#f0b3a6"><circle cx="-5" cy="-4" r="2"/><circle cx="4" cy="-6" r="1.6"/><circle cx="6" cy="3" r="2.2"/><circle cx="-3" cy="5" r="1.8"/></g>',
+speck:'<path d="M-14-3Q-7-10 0-3T14-3V6Q7 13 0 6T-14 6Z" fill="#b8433c"/><path d="M-14 1.500Q-7-5.500 0 1.500T14 1.500" fill="none" stroke="#f9d8cc" stroke-width="3.500"/>',
+thon:'<path d="M-13 2-6-9 4-7 1 6-8 9Z" fill="#c79a7c"/><path d="M3 9 6-3 14-1 12 9Z" fill="#b58465"/><path d="M-8 3-3-5" stroke="#e6c9b4" stroke-width="2" stroke-linecap="round"/>',
+champignons:'<path d="M-4-1H4L5 11Q0 14-5 11Z" fill="#e9dcc6"/><path d="M-13 1Q-13-12 0-12T13 1Q7 5 4 1H-4Q-7 5-13 1Z" fill="#fffaf0" stroke="#cdb999" stroke-width="1.500"/>',
+peperoni:'<path d="M0-12Q7-15 11-8 15 0 9 7 3 14-3 10-12 11-12 1-14-9-6-11-3-13 0-12Z" fill="none" stroke="#f0701a" stroke-width="5"/>',
+zwiebeln:'<circle r="12" fill="none" stroke="#9c4f93" stroke-width="3"/><circle r="6.500" fill="none" stroke="#c99bc4" stroke-width="3"/>',
+oliven:'<circle r="8" fill="none" stroke="#383b2b" stroke-width="7"/>',
+mais:'<g fill="#ffcf1a" stroke="#d99b00" stroke-width="1.200"><rect x="-12" y="-7" width="10" height="9" rx="4"/><rect x="1" y="-10" width="10" height="9" rx="4"/><rect x="-3" y="3" width="10" height="9" rx="4"/></g>',
+ananas:'<path d="M-13-5Q0-14 13-5L5 11Q0 8-5 11Z" fill="#ffd83a" stroke="#dba400" stroke-width="1.500"/><path d="M-6-5-2 6M6-5 2 6" stroke="#dba400" stroke-width="1.500"/>',
+cherrytomaten:'<circle r="12.500" fill="#d3260f"/><circle r="10" fill="#f4553b"/><g fill="#ffc9a0"><ellipse cx="-4.500" cy="-3" rx="2" ry="3"/><ellipse cx="4.500" cy="-3" rx="2" ry="3"/><ellipse cy="5" rx="3" ry="2"/></g>',
+rucola:'<path d="M-13 9Q-9 6-10 0L-4 1-5-7 2-4 4-12Q14-12 12-2L5-1 7 5 0 4-1 10Q-8 9-13 9Z" fill="#2f8a3a"/><path d="M-12 9 8-8" stroke="#8fcf86" stroke-width="1.500"/>',
+gorgonzola:'<path d="M-13 6 9-10Q14-3 12 8Z" fill="#fff6dc" stroke="#d5c394" stroke-width="1.500"/><g fill="#5c86a8"><circle cx="5" cy="-2" r="2.200"/><circle cx="-2" cy="3" r="1.700"/><circle cx="8" cy="4" r="1.500"/></g>',
+knoblauch:'<path d="M0-13Q1-6 7-1 12 10 0 11-12 10-7-1-1-6 0-13Z" fill="#fffdf6" stroke="#cbb9c6" stroke-width="1.500"/><path d="M0-4Q-4 4 0 10M0-4Q4 4 0 10" fill="none" stroke="#cbb9c6" stroke-width="1.200"/>'};
 const $=i=>document.getElementById(i), k=s=>s.toLocaleLowerCase('de');
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const bild=z=>BILD[k(z)]||`<circle r="13" fill="#7a4a86"/><text y="5.500" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">${esc([...z][0].toUpperCase())}</text>`;
+const icon=z=>`<svg width="34" height="34" viewBox="-17 -17 34 34" aria-hidden="true">${bild(z)}</svg>`;
 let speicher={};try{speicher=JSON.parse(localStorage.getItem('pizza')||'{}')}catch(e){}
 const id=speicher.id||[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const ablegen=entwurf=>{try{localStorage.setItem('pizza',JSON.stringify({id,entwurf}))}catch(e){}};
 ablegen(speicher.entwurf);
-let leute=[],wahl=[],timer=0,offen=false,laeuft=false,geladen=false;
-const status=t=>$('status').textContent=t;
+let leute=[],wahl=[],timer=0,offen=false,laeuft=false,geladen=false,bildstand='',still=0;
+const status=(t,kurz)=>{clearTimeout(still);$('status').textContent=t;if(kurz)still=setTimeout(()=>$('status').textContent='',2500)};
 
 const URL_='https://viqonxeoaaffqigpwami.supabase.co/rest/v1/rpc/', KEY='sb_publishable_COhg1ihl3PKsP3UKpp5-Vg_JK1d20Wv';
 async function api(body){
@@ -96,48 +106,41 @@ async function api(body){
   if(!r.ok)throw Error(d.message);
   return d;
 }
+
 function zaehlen(){
   const m=new Map();
-  for(const z of BASIS)m.set(k(z),{name:z,wer:[]});
-  for(const p of leute)if(!p.ich)for(const z of p.wahl){if(!m.has(k(z)))m.set(k(z),{name:z,wer:[]});m.get(k(z)).wer.push(p.name)}
-  for(const z of wahl){if(!m.has(k(z)))m.set(k(z),{name:z,wer:[]});m.get(k(z)).wer.push($('name').value.trim()||'Du')}
+  for(const z of BASIS)m.set(k(z),{name:z,n:0,ich:false});
+  const dazu=z=>{if(!m.has(k(z)))m.set(k(z),{name:z,n:0,ich:false});return m.get(k(z))};
+  for(const p of leute)if(!p.ich)for(const z of p.wahl)dazu(z).n++;
+  for(const z of wahl){const e=dazu(z);e.ich=true;e.n++}
   return [...m.values()];
 }
-function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+const gewuenscht=()=>zaehlen().filter(z=>z.n).sort((a,b)=>b.n-a.n);
+const personen=n=>n===1?'1 Person':n+' Personen';
 function zeichnen(){
-  const alle=zaehlen(), box=$('zutaten'), da=new Map([...box.children].map(b=>[b.dataset.z,b]));
-  for(const z of alle){
-    let b=da.get(k(z.name));da.delete(k(z.name));
-    if(!b){b=el('button','');b.type='button';b.dataset.z=k(z.name);b.onclick=()=>umschalten(z.name);box.append(b)}
-    b.textContent=z.name;b.setAttribute('aria-pressed',wahl.some(w=>k(w)===k(z.name)));
-    if(z.wer.length)b.append(el('small',z.wer.length));
-  }
-  da.forEach(b=>b.remove());
-  const n=leute.filter(p=>!p.ich).length+(wahl.length||leute.some(p=>p.ich)?1:0);
-  $('titel').textContent=n?`Einkaufsliste für ${n} ${n===1?'Person':'Personen'}`:'Einkaufsliste';
-  const rang=alle.filter(z=>z.wer.length).sort((a,b)=>b.wer.length-a.wer.length);
-  $('einkauf').replaceChildren(...rang.map(z=>{const li=el('li',''),b=el('b','');b.append(el('span',z.name),el('span',z.wer.length+'×'));li.append(b,el('span',z.wer.join(', ')));return li}));
-  if(!rang.length)$('einkauf').append(el('li','Noch keine Wünsche. Mach den Anfang!'));
-  $('notizen').replaceChildren(...leute.filter(p=>p.notiz).map(p=>el('p',`${p.name}: ${p.notiz}`)));
+  const liste=gewuenscht(), rest=zaehlen().filter(z=>!z.n), stand=JSON.stringify([liste,leute.map(p=>[p.notiz,p.ich])]);
+  if(stand===bildstand)return;bildstand=stand;
+  const fokus=document.activeElement?.dataset?.z;
+  $('wunsch').innerHTML=liste.map(z=>`<li>${icon(z.name)}<div><b>${esc(z.name)}</b><small>${personen(z.n)}</small></div><button type="button" data-z="${esc(z.name)}" aria-pressed="${z.ich}" aria-label="${esc(z.name)}: ${z.ich?'Dabei, antippen zum Entfernen':'Ich will auch'}">${z.ich?'Dabei ✓':'Ich will auch'}</button></li>`).join('')||'<li><div>Noch keine Wünsche. Füge unten den ersten Belag hinzu.</div></li>';
+  $('mehr').innerHTML=rest.map(z=>`<button type="button" data-z="${esc(z.name)}">${icon(z.name)}${esc(z.name)}</button>`).join('');
+  $('notizen').replaceChildren(...leute.filter(p=>p.notiz&&!p.ich).map(p=>{const e=document.createElement('p');e.textContent='Jemand schreibt: '+p.notiz;return e}));
   $('weg').hidden=!leute.some(p=>p.ich);
-  let s='';
-  wahl.forEach((z,i)=>{const f=FARBE[k(z)]||'#7b3fa0';for(let j=0;j<4;j++){const x=106+(i*67+j*53)%190,y=43+(i*37+j*29)%92;s+=`<circle cx="${x}" cy="${y}" r="8.5" fill="${f}" stroke="#2b0f0a" stroke-opacity=".3" stroke-width="1.5"/>`}});
-  $('belag').innerHTML=s;
+  if(fokus)[...document.querySelectorAll('[data-z]')].find(b=>b.dataset.z===fokus)?.focus({preventScroll:true});
 }
 function umschalten(z){
   wahl=wahl.some(w=>k(w)===k(z))?wahl.filter(w=>k(w)!==k(z)):[...wahl,z];
   zeichnen();merken();
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)umschalten(b.dataset.z)});
 function merken(){
-  offen=true;clearTimeout(timer);ablegen({name:$('name').value,wahl,notiz:$('notiz').value});
-  if(!$('name').value.trim()){status('Gib noch deinen Namen ein, dann wird deine Wahl gespeichert.');return}
+  offen=true;clearTimeout(timer);ablegen({wahl,notiz:$('notiz').value});
   status('Speichert …');timer=setTimeout(sichern,600);
 }
 async function sichern(){
   if(laeuft||!geladen){clearTimeout(timer);timer=setTimeout(sichern,400);return}
   laeuft=true;offen=false;
-  try{leute=await api({name:$('name').value,wahl,notiz:$('notiz').value});if(!offen){ablegen();status('Gespeichert. Du kannst jederzeit etwas ändern.')}zeichnen()}
-  catch(e){offen=true;status('Nicht gespeichert: '+(e.message||'keine Verbindung')+' Neuer Versuch läuft.');clearTimeout(timer);timer=setTimeout(sichern,5000)}
+  try{leute=await api({name:'Gast',wahl,notiz:$('notiz').value});if(!offen){ablegen();status('Gespeichert',true)}zeichnen()}
+  catch(e){offen=true;status('Noch nicht gespeichert. Neuer Versuch läuft.');clearTimeout(timer);timer=setTimeout(sichern,5000)}
   laeuft=false;
 }
 async function laden(){
@@ -146,29 +149,27 @@ async function laden(){
     const l=await api();
     if(laeuft||(geladen&&offen))return;
     leute=l;
-    if(!geladen){const i=l.find(p=>p.ich);if(i&&!offen){if(!$('name').value)$('name').value=i.name;if(!$('notiz').value)$('notiz').value=i.notiz;wahl=[...i.wahl,...wahl.filter(w=>!i.wahl.some(x=>k(x)===k(w)))]}geladen=true}
+    if(!geladen){const i=l.find(p=>p.ich);if(i&&!offen){$('notiz').value=i.notiz;wahl=[...i.wahl]}geladen=true;if(!offen)status('')}
     zeichnen();
-  }catch(e){if(!geladen)status('Noch nicht gespeichert: Die Liste ist gerade nicht erreichbar. Neuer Versuch läuft.')}
+  }catch(e){if(!geladen)status('Die Liste ist gerade nicht erreichbar. Neuer Versuch läuft.')}
 }
-$('name').oninput=()=>{zeichnen();merken()};
 $('notiz').oninput=merken;
 $('neu').onsubmit=e=>{
   e.preventDefault();const z=$('eigene').value.trim().replace(/\s+/g,' ');if(!z)return;
   const da=zaehlen().find(x=>k(x.name)===k(z));
-  if(!wahl.some(w=>k(w)===k(z)))umschalten(da?da.name:z);
   $('eigene').value='';
+  if(!da?.ich)umschalten(da?da.name:z);
 };
 $('kopieren').onclick=async()=>{
-  const t='Pizza-Einkaufsliste\n'+zaehlen().filter(z=>z.wer.length).sort((a,b)=>b.wer.length-a.wer.length).map(z=>`- ${z.name} (${z.wer.length}): ${z.wer.join(', ')}`).join('\n')+leute.filter(p=>p.notiz).map(p=>`\nHinweis ${p.name}: ${p.notiz}`).join('');
-  try{await navigator.clipboard.writeText(t);$('kopieren').textContent='Kopiert'}catch(e){$('kopieren').textContent='Kopieren nicht möglich'}
-  setTimeout(()=>$('kopieren').textContent='Liste kopieren',2000);
+  const t='Pizza-Einkaufsliste\n'+gewuenscht().map(z=>`- ${z.name}: ${personen(z.n)}`).join('\n')+leute.filter(p=>p.notiz).map(p=>`\nHinweis: ${p.notiz}`).join('');
+  try{await navigator.clipboard.writeText(t);status('Einkaufsliste kopiert',true)}catch(e){status('Kopieren hat nicht geklappt',true)}
 };
 $('weg').onclick=async()=>{
-  if(!confirm('Deine Antwort löschen?'))return;
+  if(!confirm('Deine Auswahl löschen?'))return;
   clearTimeout(timer);
-  try{leute=await api({loeschen:true});wahl=[];offen=false;ablegen();$('name').value=$('notiz').value='';status('Deine Antwort ist gelöscht.');zeichnen()}catch(e){status('Löschen hat nicht geklappt.')}
+  try{leute=await api({loeschen:true});wahl=[];offen=false;ablegen();$('notiz').value='';status('Deine Auswahl ist gelöscht',true);zeichnen()}catch(e){status('Löschen hat nicht geklappt')}
 };
-if(speicher.entwurf){const e=speicher.entwurf;$('name').value=e.name||'';$('notiz').value=e.notiz||'';wahl=e.wahl||[];merken()}
+if(speicher.entwurf){const e=speicher.entwurf;$('notiz').value=e.notiz||'';wahl=e.wahl||[];merken()}
 zeichnen();laden();setInterval(laden,8000);
 }
 </script>
