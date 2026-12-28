@@ -81,7 +81,8 @@ const FARBE={schinken:'#f3a0a0',salami:'#96231d',speck:'#c4574b',thon:'#c99c7d',
 const $=i=>document.getElementById(i), k=s=>s.toLocaleLowerCase('de');
 let speicher={};try{speicher=JSON.parse(localStorage.getItem('pizza')||'{}')}catch(e){}
 const id=speicher.id||[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
-try{localStorage.setItem('pizza',JSON.stringify({id}))}catch(e){}
+const ablegen=entwurf=>{try{localStorage.setItem('pizza',JSON.stringify({id,entwurf}))}catch(e){}};
+ablegen(speicher.entwurf);
 let leute=[],wahl=[],timer=0,offen=false,laeuft=false,geladen=false;
 const status=t=>$('status').textContent=t;
 
@@ -128,14 +129,14 @@ function umschalten(z){
   zeichnen();merken();
 }
 function merken(){
-  offen=true;clearTimeout(timer);
+  offen=true;clearTimeout(timer);ablegen({name:$('name').value,wahl,notiz:$('notiz').value});
   if(!$('name').value.trim()){status('Gib noch deinen Namen ein, dann wird deine Wahl gespeichert.');return}
   status('Speichert …');timer=setTimeout(sichern,600);
 }
 async function sichern(){
-  if(laeuft||!geladen){timer=setTimeout(sichern,400);return}
+  if(laeuft||!geladen){clearTimeout(timer);timer=setTimeout(sichern,400);return}
   laeuft=true;offen=false;
-  try{leute=await api({name:$('name').value,wahl,notiz:$('notiz').value});if(!offen)status('Gespeichert. Du kannst jederzeit etwas ändern.');zeichnen()}
+  try{leute=await api({name:$('name').value,wahl,notiz:$('notiz').value});if(!offen){ablegen();status('Gespeichert. Du kannst jederzeit etwas ändern.')}zeichnen()}
   catch(e){offen=true;status('Nicht gespeichert: '+(e.message||'keine Verbindung')+' Neuer Versuch läuft.');clearTimeout(timer);timer=setTimeout(sichern,5000)}
   laeuft=false;
 }
@@ -145,9 +146,9 @@ async function laden(){
     const l=await api();
     if(laeuft||(geladen&&offen))return;
     leute=l;
-    if(!geladen){const i=l.find(p=>p.ich);if(i){if(!$('name').value)$('name').value=i.name;if(!$('notiz').value)$('notiz').value=i.notiz;wahl=[...i.wahl,...wahl.filter(w=>!i.wahl.some(x=>k(x)===k(w)))]}geladen=true}
+    if(!geladen){const i=l.find(p=>p.ich);if(i&&!offen){if(!$('name').value)$('name').value=i.name;if(!$('notiz').value)$('notiz').value=i.notiz;wahl=[...i.wahl,...wahl.filter(w=>!i.wahl.some(x=>k(x)===k(w)))]}geladen=true}
     zeichnen();
-  }catch(e){if(!geladen)status('Die Liste konnte nicht geladen werden. '+(e.message||''))}
+  }catch(e){if(!geladen)status('Noch nicht gespeichert: Die Liste ist gerade nicht erreichbar. Neuer Versuch läuft.')}
 }
 $('name').oninput=()=>{zeichnen();merken()};
 $('notiz').oninput=merken;
@@ -165,8 +166,9 @@ $('kopieren').onclick=async()=>{
 $('weg').onclick=async()=>{
   if(!confirm('Deine Antwort löschen?'))return;
   clearTimeout(timer);
-  try{leute=await api({loeschen:true});wahl=[];offen=false;$('name').value=$('notiz').value='';status('Deine Antwort ist gelöscht.');zeichnen()}catch(e){status('Löschen hat nicht geklappt.')}
+  try{leute=await api({loeschen:true});wahl=[];offen=false;ablegen();$('name').value=$('notiz').value='';status('Deine Antwort ist gelöscht.');zeichnen()}catch(e){status('Löschen hat nicht geklappt.')}
 };
+if(speicher.entwurf){const e=speicher.entwurf;$('name').value=e.name||'';$('notiz').value=e.notiz||'';wahl=e.wahl||[];merken()}
 zeichnen();laden();setInterval(laden,8000);
 }
 </script>
